@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VORTX | Base Network Protocol</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #02040a;
+      --blue: #0052ff;
+      --cyan: #00f0ff;
+      --purple: #7b2cbf;
+      --gold: #ffd166;
+      --glass: rgba(10, 16, 36, 0.55);
+      --border: rgba(0, 240, 255, 0.2);
+      --text: #f8faff;
+      --muted: #8b9bb4;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Animated Canvas Background */
+    #vortex-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Ambient Glow Blobs */
+    .glow-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 82, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(0, 240, 255, 0.14), transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(123, 44, 191, 0.2), transparent 45%);
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 1100px);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(5, 9, 22, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      z-index: 1000;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      color: #fff;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan);
+      object-fit: cover;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: 0.25s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff !important;
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-weight: 700 !important;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+    }
+
+    .nav-cta:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.6);
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 6% 60px;
+      position: relative;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(0, 82, 255, 0.15);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 32px;
+      box-shadow: 0 0 25px rgba(0, 82, 255, 0.25);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 12px #00ff88;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.4); }
+    }
+
+    /* Holographic Logo Ring */
+    .logo-stage {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(from 0deg, var(--cyan), var(--blue), var(--purple), var(--gold), var(--cyan));
+      animation: spin 6s linear infinite;
+      box-shadow: 0 0 60px rgba(0, 240, 255, 0.35);
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .logo-core {
+      position: relative;
+      width: 178px;
+      height: 178px;
+      border-radius: 50%;
+      background: #040712;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .logo-core img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .logo-fallback {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.5rem;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(3rem, 9vw, 6rem);
+      font-weight: 900;
+      letter-spacing: 8px;
+      line-height: 1.05;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 60px rgba(0, 240, 255, 0.25);
+    }
+
+    .hero p {
+      max-width: 620px;
+      font-size: 1.1rem;
+      color: var(--muted);
+      margin-bottom: 36px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 50px;
+    }
+
+    .btn-glow {
+      position: relative;
+      padding: 15px 34px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: 0.3s;
+      box-shadow: 0 0 30px rgba(0, 82, 255, 0.5);
+    }
+
+    .btn-glow:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 45px rgba(0, 240, 255, 0.75);
+    }
+
+    .btn-glass {
+      padding: 15px 28px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+    }
+
+    .btn-glass:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+      transform: translateY(-3px);
+    }
+
+    /* Bento Grid Section */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 60px 6%;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    .section-head span {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .section-head h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      margin-top: 8px;
+      letter-spacing: 2px;
+    }
+
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .bento-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0;
+      transition: 0.3s;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(0, 240, 255, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 82, 255, 0.2);
+    }
+
+    .bento-card:hover::before { opacity: 1; }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-4 { grid-column: span 4; }
+    .span-12 { grid-column: span 12; }
+
+    .card-tag {
+      display: inline-block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 209, 102, 0.1);
+      border: 1px solid rgba(255, 209, 102, 0.25);
+    }
+
+    .bento-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+    }
+
+    .bento-card p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Metric Pills inside Bento */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .metric {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .metric .val {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .metric .lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-top: 4px;
+    }
+
+    /* Roadmap Timeline */
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .phase-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: rgba(0, 240, 255, 0.15);
+      position: absolute;
+      top: 18px;
+      right: 24px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 45px 6%;
+      text-align: center;
+      background: rgba(2, 4, 10, 0.85);
+      margin-top: 40px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .footer-links a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 1.5px;
+      transition: 0.2s;
+    }
+
+    .footer-links a:hover { color: #fff; }
+
+    footer p {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 820px) {
+      .span-7, .span-5, .span-4 { grid-column: span 12; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      nav { padding: 10px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="vortex-canvas"></canvas>
+  <div class="glow-bg"></div>
+
+  <!-- Floating Glass Navbar -->
+  <nav>
+    <a href="#" class="brand">
+      <img src="1000050806-2mb.jpeg" alt="VORTX" onerror="this.style.display='none'">
+      VORTX
+    </a>
+    <div class="nav-links">
+      <a href="#ecosystem">Ecosystem</a>
+      <a href="#buy">How to Buy</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="https://flaunch.gg" target="_blank" class="nav-cta">Buy VORTX</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="live-pill">
+      <span class="live-dot"></span>
+      Live on Base • ETH Layer-2
+    </div>
+
+    <div class="logo-stage">
+      <div class="logo-ring"></div>
+      <div class="logo-core">
+        <img src="1000050806-2mb.jpeg" alt="VORTX Logo" onerror="this.style.display='none'; document.getElementById('vFallback').style.display='block';">
+        <span id="vFallback" class="logo-fallback" style="display:none;">V</span>
+      </div>
+    </div>
+
+    <h1>VORTX</h1>
+    <p>
+      Enter the vortex. A high-velocity Base network token engineered for instant execution, zero-friction liquidity, and the VORTX Studio digital universe.
+    </p>
+
+    <div class="cta-group">
+      <a href="https://flaunch.gg" target="_blank" class="btn-glow">Trade on Flaunch</a>
+      <a href="https://dexscreener.com/base" target="_blank" class="btn-glass">Live Chart</a>
+      <a href="https://basescan.org" target="_blank" class="btn-glass">BaseScan</a>
+    </div>
+  </header>
+
+  <!-- Bento Ecosystem Section -->
+  <section id="ecosystem" class="container">
+    <div class="section-head">
+      <span>PROTOCOL ARCHITECTURE</span>
+      <h2>THE VORTX ENGINE</h2>
+    </div>
+
+    <div class="bento">
+      <div class="bento-card span-7">
+        <span class="card-tag">BASE LAYER-2</span>
+        <h3>Built for Speed & Scale</h3>
+        <p>
+          Powered by Coinbase's Base network and backed by Ethereum security. VORTX settles trades in seconds with micro-cent gas fees, giving traders and community members a seamless on-chain experience.
+        </p>
+        <div class="metrics-row">
+          <div class="metric">
+            <div class="val">BASE</div>
+            <div class="lbl">Network</div>
+          </div>
+          <div class="metric">
+            <div class="val">ETH</div>
+            <div class="lbl">Liquidity Pair</div>
+          </div>
+          <div class="metric">
+            <div class="val">100%</div>
+            <div class="lbl">On-Chain</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-card span-5">
+        <span class="card-tag">FAIR LAUNCH</span>
+        <h3>Transparent Liquidity</h3>
+        <p>
+          Launched directly on Flaunch with open, verifiable on-chain liquidity. No hidden mechanics—every swap, holder, and pool movement is live on BaseScan and DexScreener 24/7.
+        </p>
+      </div>
+
+      <div class="bento-card span-12" id="buy">
+        <span class="card-tag">QUICK START</span>
+        <h3>How to Acquire VORTX in 60 Seconds</h3>
+        <div class="metrics-row">
+          <div class="metric" style="text-align:left;">
+            <div class="val" style="font-size:1rem;">01. CONNECT</div>
+            <p style="font-size:0.85rem; margin-top:6px;">Open Binance Web3 Wallet, MetaMask, or Coinbase Wallet on the <strong>Base</strong> network.</p>
+          </div>
+          <div class="metric" style="text-align:left;">
+            <div class="val" style="font-size:1rem;">02. FUND ETH</div>
+            <p style="font-size:0.85rem; margin-top:6px;">Keep a small amount of <strong>ETH on Base</strong> ready for swapping and minimal gas fees.</p>
+          </div>
+          <div class="metric" style="text-align:left;">
+            <div class="val" style="font-size:1rem;">03. SWAP</div>
+            <p style="font-size:0.85rem; margin-top:6px;">Head to <strong>Flaunch.gg</strong>, search <strong>VORTX</strong>, and swap ETH for VORTX instantly.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roadmap Section -->
+  <section id="roadmap" class="container">
+    <div class="section-head">
+      <span>TRAJECTORY</span>
+      <h2>MISSION ROADMAP</h2>
+    </div>
+
+    <div class="roadmap-grid">
+      <div class="bento-card">
+        <span class="phase-num">01</span>
+        <span class="card-tag">LIVE NOW</span>
+        <h3>Genesis Launch</h3>
+        <p>Fair launch deployment on Base via Flaunch, official VORTX web portal live, and real-time DexScreener tracking.</p>
+      </div>
+      <div class="bento-card">
+        <span class="phase-num">02</span>
+        <span class="card-tag">NEXT</span>
+        <h3>VORTX Studio Media</h3>
+        <p>Expanding VORTX Studio's AI-driven visual content, community raids, social growth, and holder milestones.</p>
+      </div>
+      <div class="bento-card">
+        <span class="phase-num">03</span>
+        <span class="card-tag">FUTURE</span>
+        <h3>Ecosystem Expansion</h3>
+        <p>Deeper integration across upcoming VORTX Studio digital experiences, creator utilities, and Base ecosystem collabs.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <a href="https://flaunch.gg" target="_blank">FLAUNCH</a>
+      <a href="https://dexscreener.com/base" target="_blank">DEXSCREENER</a>
+      <a href="https://basescan.org" target="_blank">BASESCAN</a>
+    </div>
+    <p>© 2026 VORTX STUDIO. ENGINEERED ON BASE NETWORK.</p>
+  </footer>
+
+  <!-- Interactive Particle Vortex Script -->
+  <script>
+    const canvas = document.getElementById('vortex-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.6;
+        this.vy = (Math.random() - 0.5) * 0.6;
+        this.size = Math.random() * 2 + 0.6;
+        this.color = Math.random() > 0.5 ? '#00f0ff' : '#0052ff';
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > width) this.vx *= -1;
+        if (this.y < 0 || this.y > height) this.vy *= -1;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 65; i++) particles.push(new Particle());
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 110) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 240, 255, ${0.14 * (1 - dist / 110)})`;
+            ctx.lineWidth = 0.6;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
