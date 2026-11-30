@@ -1,0 +1,664 @@
+<html>
+        <head><title>Downloaded HTML</title></head>
+        <body>
+            <pre style="white-space: pre-wrap; word-wrap: break-word;"><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VORTX | Base Network Protocol</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #02040a;
+      --blue: #0052ff;
+      --cyan: #00f0ff;
+      --purple: #7b2cbf;
+      --gold: #ffd166;
+      --glass: rgba(10, 16, 36, 0.62);
+      --border: rgba(0, 240, 255, 0.22);
+      --text: #f8faff;
+      --muted: #8b9bb4;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    #vortex-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .glow-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(0, 82, 255, 0.22), transparent 40%),
+        radial-gradient(circle at 80% 30%, rgba(0, 240, 255, 0.14), transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(123, 44, 191, 0.2), transparent 45%);
+    }
+
+    /* Navbar */
+    nav {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 1120px);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(5, 9, 22, 0.78);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      z-index: 1000;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.2rem;
+      letter-spacing: 3px;
+      color: #fff;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--cyan);
+      object-fit: cover;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: 0.25s;
+    }
+
+    .nav-links a:hover { color: var(--cyan); }
+
+    .nav-cta {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff !important;
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-weight: 700 !important;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 6% 50px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(0, 82, 255, 0.15);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 28px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00ff88;
+      box-shadow: 0 0 12px #00ff88;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.4); }
+    }
+
+    .logo-stage {
+      position: relative;
+      width: 175px;
+      height: 175px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(from 0deg, var(--cyan), var(--blue), var(--purple), var(--gold), var(--cyan));
+      animation: spin 6s linear infinite;
+      box-shadow: 0 0 55px rgba(0, 240, 255, 0.35);
+    }
+
+    @keyframes spin { 100% { transform: rotate(360deg); } }
+
+    .logo-core {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      border-radius: 50%;
+      background: #040712;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .logo-core img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.8rem, 8vw, 5.5rem);
+      font-weight: 900;
+      letter-spacing: 8px;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      max-width: 620px;
+      font-size: 1.06rem;
+      color: var(--muted);
+      margin-bottom: 32px;
+    }
+
+    .cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn-glow {
+      padding: 14px 30px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: 0.3s;
+      box-shadow: 0 0 28px rgba(0, 82, 255, 0.5);
+    }
+
+    .btn-glow:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 42px rgba(0, 240, 255, 0.75);
+    }
+
+    .btn-glass {
+      padding: 14px 26px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: #fff;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      transition: 0.3s;
+    }
+
+    .btn-glass:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 240, 255, 0.12);
+      transform: translateY(-3px);
+    }
+
+    /* Container & Section Headers */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 55px 5%;
+    }
+
+    .section-head {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .section-head span {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .section-head h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      margin-top: 8px;
+      letter-spacing: 2px;
+    }
+
+    /* Live Charts Wrapper */
+    .chart-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .chart-header h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      color: var(--text);
+    }
+
+    .chart-badge {
+      font-size: 0.75rem;
+      font-family: 'Orbitron', sans-serif;
+      color: #00ff88;
+      background: rgba(0, 255, 136, 0.1);
+      border: 1px solid rgba(0, 255, 136, 0.3);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .tv-frame {
+      width: 100%;
+      height: 500px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .dex-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .dex-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 4, 10, 0.8);
+      color: #fff;
+      font-family: monospace;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .dex-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .dex-btn {
+      padding: 12px 22px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .dex-frame {
+      width: 100%;
+      height: 520px;
+      border: none;
+      border-radius: 14px;
+      background: #060914;
+    }
+
+    /* Cards Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .bento-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      transition: 0.25s;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--cyan);
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .bento-card h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+    }
+
+    .bento-card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 6%;
+      text-align: center;
+      background: rgba(2, 4, 10, 0.88);
+      margin-top: 30px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .footer-links a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 1.5px;
+    }
+
+    footer p { color: var(--muted); font-size: 0.85rem; }
+
+    @media (max-width: 780px) {
+      .nav-links a:not(.nav-cta) { display: none; }
+      .tv-frame, .dex-frame { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="vortex-canvas"></canvas>
+  <div class="glow-bg"></div>
+
+  <!-- Navbar -->
+  <nav>
+    <a href="#" class="brand">
+      <img src="1000050806-2mb.jpeg" alt="VORTX" onerror="this.style.display='none'">
+      VORTX
+    </a>
+    <div class="nav-links">
+      <a href="#charts">Live Charts</a>
+      <a href="#buy">How to Buy</a>
+      <a href="https://flaunch.gg" target="_blank" class="nav-cta">Buy VORTX</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <header class="hero">
+    <div class="live-pill">
+      <span class="live-dot"></span>
+      Live on Base • ETH Layer-2
+    </div>
+
+    <div class="logo-stage">
+      <div class="logo-ring"></div>
+      <div class="logo-core">
+        <img src="1000050806-2mb.jpeg" alt="VORTX Logo" onerror="this.style.display='none'">
+      </div>
+    </div>
+
+    <h1>VORTX</h1>
+    <p>
+      High-velocity Base network token paired with ETH. Track live TradingView market action and VORTX on-chain charts directly below.
+    </p>
+
+    <div class="cta-group">
+      <a href="#charts" class="btn-glow">View Live Graphs</a>
+      <a href="https://flaunch.gg" target="_blank" class="btn-glass">Trade on Flaunch</a>
+      <a href="https://basescan.org" target="_blank" class="btn-glass">BaseScan</a>
+    </div>
+  </header>
+
+  <!-- Live Market Charts Section -->
+  <section id="charts" class="container">
+    <div class="section-head">
+      <span>REAL-TIME MARKET DATA</span>
+      <h2>LIVE TRADING CHARTS</h2>
+    </div>
+
+    <!-- 1. Official TradingView Live Chart -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>TradingView Live Market (ETH / USD)</h3>
+        <span class="chart-badge">● LIVE TRADINGVIEW</span>
+      </div>
+      <div class="tv-frame" id="tradingview_chart"></div>
+    </div>
+
+    <!-- 2. VORTX Live DexScreener Chart (Powered by TradingView) -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <h3>VORTX / ETH Base Live Chart (DexScreener)</h3>
+        <span class="chart-badge">● BASE ON-CHAIN</span>
+      </div>
+      <div class="dex-controls">
+        <input type="text" id="caInput" class="dex-input" placeholder="Paste VORTX Contract Address (0x...) to load live chart" />
+        <button class="dex-btn" onclick="loadVortxChart()">Load Chart</button>
+      </div>
+      <iframe
+        id="dexIframe"
+        class="dex-frame"
+        src="https://dexscreener.com/base/0x4200000000000000000000000000000000000006?embed=1&theme=dark&trades=0&info=0"
+        title="VORTX Live Chart">
+      </iframe>
+    </div>
+  </section>
+
+  <!-- How to Buy -->
+  <section id="buy" class="container">
+    <div class="section-head">
+      <span>QUICK START</span>
+      <h2>HOW TO BUY VORTX</h2>
+    </div>
+    <div class="grid-3">
+      <div class="bento-card">
+        <span class="card-tag">STEP 01</span>
+        <h3>Base Wallet</h3>
+        <p>Binance Web3 Wallet, MetaMask, ya Coinbase Wallet kholo aur network <strong>Base</strong> select karo.</p>
+      </div>
+      <div class="bento-card">
+        <span class="card-tag">STEP 02</span>
+        <h3>Base ETH</h3>
+        <p>Apne wallet mein thoda <strong>ETH (Base network)</strong> rakho swap aur gas fees ke liye.</p>
+      </div>
+      <div class="bento-card">
+        <span class="card-tag">STEP 03</span>
+        <h3>Swap on Flaunch</h3>
+        <p><strong>Flaunch.gg</strong> pe jao, <strong>VORTX</strong> search karo aur ETH se VORTX buy kar lo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-links">
+      <a href="https://flaunch.gg" target="_blank">FLAUNCH</a>
+      <a href="https://dexscreener.com/base" target="_blank">DEXSCREENER</a>
+      <a href="https://basescan.org" target="_blank">BASESCAN</a>
+    </div>
+    <p>© 2026 VORTX STUDIO. BUILT ON BASE NETWORK.</p>
+  </footer>
+
+  <!-- Official TradingView Widget Script -->
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <script>
+    new TradingView.widget({
+      "autosize": true,
+      "symbol": "COINBASE:ETHUSD",
+      "interval": "15",
+      "timezone": "Asia/Kolkata",
+      "theme": "dark",
+      "style": "1",
+      "locale": "en",
+      "toolbar_bg": "#060914",
+      "enable_publishing": false,
+      "allow_symbol_change": true,
+      "container_id": "tradingview_chart"
+    });
+
+    function loadVortxChart() {
+      const ca = document.getElementById('caInput').value.trim();
+      if (ca.startsWith('0x') && ca.length === 42) {
+        document.getElementById('dexIframe').src =
+          `https://dexscreener.com/base/${ca}?embed=1&theme=dark&trades=0&info=0`;
+      } else {
+        alert('Valid 0x... Base contract address paste karo.');
+      }
+    }
+
+    // Animated Particle Background
+    const canvas = document.getElementById('vortex-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, particles = [];
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 0.6;
+        this.vy = (Math.random() - 0.5) * 0.6;
+        this.size = Math.random() * 2 + 0.6;
+        this.color = Math.random() > 0.5 ? '#00f0ff' : '#0052ff';
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        if (this.x < 0 || this.x > width) this.vx *= -1;
+        if (this.y < 0 || this.y > height) this.vy *= -1;
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 110) {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(0, 240, 255, ${0.14 * (1 - dist / 110)})`;
+            ctx.lineWidth = 0.6;
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
+</pre>
+        </body>
+    </html>
